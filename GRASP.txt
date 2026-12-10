@@ -1,0 +1,211 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+
+\geometry{
+    a4paper,
+    margin=2.5cm
+}
+
+\title{Proposta IOAD + GRASP}
+\author{Anisio Neto Meneses Lorentz, Lucas Kazuo Okano}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introdução}
+
+O problema consiste em distribuir um documento do Arquivo Imperial $q$ aos demais escritórios por meio de permissões de cópia. Busca-se uma arborescência enraizada em $q$ e uma escolha de prensas que minimizem o custo administrativo, respeitando o orçamento de instalação $B$. A proposta utiliza GRASP para escolher a árvore e programação dinâmica exata para escolher as prensas de cada árvore examinada.
+
+Considere $n$ escritórios e o conjunto de permissões $P$, com $m=|P|$. Cada arco $(i,j)$ possui custo normal $c_{ij}$, custo com prensa $\hat{c}_{ij}$ e custo de instalação $b_{ij}$. A economia de sua prensa é $d_{ij}=c_{ij}-\hat{c}_{ij}$. As variáveis da formulação original, $x_{ij}$ e $y_{ij}$, indicam, respectivamente, o uso do arco e a instalação de sua prensa.
+
+\section{Representação da implementação}
+
+Como o grafo é esparso, cada arco receberá um identificador e será armazenado em uma lista de registros com origem, destino e custos. Para cada escritório, serão mantidas listas dos identificadores dos arcos de saída e de entrada, utilizadas na construção e na busca local. O grafo ocupa espaço $O(n+m)$, dispensando uma matriz $n\times n$.
+
+As variáveis $x_{ij}$ e $y_{ij}$ descrevem a formulação matemática. No programa, uma solução será armazenada por dois vetores indexados pelos escritórios:
+
+\begin{itemize}
+    \item $\mathrm{pred}[j]$: identificador do arco predecessor de $j$, isto é, do único arco selecionado que chega a esse escritório. Para a raiz, $\mathrm{pred}[q]=\varnothing$; durante a construção, esse valor também indica um escritório ainda não conectado.
+    \item $\mathrm{prensa}[j]$: valor booleano que indica se há uma prensa instalada no arco $\mathrm{pred}[j]$. Para a raiz e para escritórios ainda não conectados, o valor será falso.
+\end{itemize}
+
+Assim, para cada $(i,j)\in P$, tem-se $x_{ij}=1$ se, e somente se, $\mathrm{pred}[j]$ identifica esse arco; além disso, $y_{ij}=1$ se, e somente se, esse arco é o predecessor de $j$ e $\mathrm{prensa}[j]$ é verdadeiro. Os arcos da árvore são recuperados percorrendo $\mathrm{pred}[j]$ para $j\neq q$, sem armazenar matrizes para $x$ e $y$. Uma solução completa ocupa espaço $O(n)$, além do armazenamento do grafo.
+
+Na construção, ao selecionar um arco $(i,j)$ da RCL, seu identificador será atribuído a $\mathrm{pred}[j]$. Na busca local, uma troca de predecessor substituirá esse identificador pelo do arco $(k,j)$. Após cada alteração da árvore, o procedimento de escolha das prensas atualizará o vetor $\mathrm{prensa}$ para os arcos da árvore resultante, respeitando o orçamento $B$. O custo total e o orçamento utilizado poderão ser mantidos como valores auxiliares da solução.
+
+\section{GRASP}
+
+O GRASP será executado em duas fases principais a cada iteração: construção de uma solução viável e busca local. Após cada alteração da árvore, a melhor escolha de prensas é determinada considerando o orçamento disponível.
+
+\subsection{Construção gulosa randomizada}
+
+A construção começa com apenas o Arquivo Imperial conectado. Seja
+
+\[
+S=\{q\}
+\]
+
+o conjunto de escritórios já pertencentes à árvore.
+
+Em cada passo são considerados apenas os arcos
+
+\[
+C(S)=\{(i,j)\in P : i\in S,\ j\notin S\}.
+\]
+
+Dessa forma, cada novo escritório é conectado a um escritório que já possui caminho até $q$. Isso garante que a solução construída permaneça conectada e sem ciclos.
+
+Inicialmente, o custo $c_{ij}$ será utilizado como critério guloso.
+
+Sejam
+
+\[
+c_{\min}=\min_{(i,j)\in C(S)}c_{ij}
+\]
+
+e
+
+\[
+c_{\max}=\max_{(i,j)\in C(S)}c_{ij}.
+\]
+
+Para um parâmetro $\alpha\in[0,1]$, define-se a Lista Restrita de Candidatos (RCL) por
+
+\[
+RCL=
+\left\{
+(i,j)\in C(S):
+c_{ij}\leq
+c_{\min}+\alpha(c_{\max}-c_{\min})
+\right\}.
+\]
+
+Um arco da RCL é escolhido aleatoriamente e adicionado à solução. O novo escritório passa a pertencer a $S$.
+
+O processo continua até que
+
+\[
+S=E.
+\]
+
+Como cada novo escritório é inserido exatamente uma vez por um arco vindo da parte já conectada, o resultado é uma arborescência enraizada em $q$.
+
+\subsection{Escolha das prensas}
+
+Após a construção da árvore, cada arco utilizado possui uma economia potencial
+
+\[
+d_{ij}=c_{ij}-\hat{c}_{ij}.
+\]
+
+A escolha das prensas pode ser tratada como um problema da mochila 0--1:
+
+\[
+\max
+\sum_{(i,j)\in P}d_{ij}y_{ij}
+\]
+
+sujeito a
+
+\[
+\sum_{(i,j)\in P}b_{ij}y_{ij}\leq B
+\]
+
+e
+
+\[
+y_{ij}\leq x_{ij}.
+\]
+
+Para uma árvore fixa, a mochila será resolvida por programação dinâmica exata. Cada um dos $n-1$ arcos da árvore representa um item: seu peso é o custo de instalação da prensa e seu benefício é a economia obtida. Esse procedimento encontra a melhor combinação de prensas para a árvore examinada; a procura por uma boa árvore continua sendo realizada pelo GRASP.
+
+Enumerando os arcos da árvore por $a_1,\ldots,a_{n-1}$, sejam $b_t$ e $d_t$ o custo de instalação e a economia associados ao arco $a_t$. A entrada $D[t,w]$ da tabela representa a maior economia possível considerando os primeiros $t$ arcos e um orçamento de até $w$. Inicialmente, $D[0,w]=0$, para $w=0,\ldots,B$. Para $t=1,\ldots,n-1$, utiliza-se
+
+\[
+D[t,w]=
+\begin{cases}
+D[t-1,w], & \text{se } b_t>w,\\
+\max\{D[t-1,w],\ d_t+D[t-1,w-b_t]\}, & \text{se } b_t\leq w.
+\end{cases}
+\]
+
+Assim, para cada prensa, compara-se a economia de não instalá-la com a de instalá-la, quando houver orçamento. A maior economia é $D[n-1,B]$, e o custo da árvore com suas melhores prensas é
+
+\[
+\sum_{t=1}^{n-1}c_{a_t}-D[n-1,B].
+\]
+
+As prensas selecionadas serão recuperadas percorrendo a tabela de trás para frente e registrando as decisões no vetor $\mathrm{prensa}$.
+
+Como os custos de instalação e os orçamentos das instâncias são inteiros, a tabela pode utilizar diretamente os valores $w=0,\ldots,B$, sem arredondamento. Cada resolução exige tempo $O(nB)$ e memória $O(nB)$, considerando a tabela completa para recuperar as escolhas. Essa complexidade é pseudopolinomial, pois depende do valor numérico de $B$.
+
+Nas 12 instâncias disponíveis, $n$ varia de 100 a 500 e $B$ de 11286 a 80988. Na instância \texttt{ioad04}, com $n=500$ e $B=80988$, são aproximadamente 40,4 milhões de estados a calcular por resolução. Portanto, embora os dados sejam compatíveis com o uso da programação dinâmica, sua repetição para cada troca da busca local pode ter custo elevado. A viabilidade dessa repetição ainda deverá ser confirmada experimentalmente, medindo o tempo por avaliação e o número de movimentos examinados nas instâncias maiores. Nesses testes, será definido um limiar aceitável de tempo de execução, adotado como $T_{\max}$, para evitar que os cálculos repetidos tornem a busca excessivamente custosa. A escolha desse limite considerará tanto o tempo computacional quanto a melhoria das soluções obtidas, buscando permitir uma exploração útil da vizinhança dentro do tempo disponível. A proposta inicial manterá o cálculo exato completo, por sua simplicidade de implementação e interpretação; a definição de um limite de tempo, por si só, não substitui a verificação experimental de sua viabilidade.
+
+\subsection{Busca local}
+
+Após a construção, é realizada uma busca local sobre a arborescência.
+
+A vizinhança consiste em trocar o predecessor de um escritório $j$. Se atualmente é utilizado o arco
+
+\[
+(i,j),
+\]
+
+ele pode ser substituído por outro arco existente
+
+\[
+(k,j).
+\]
+
+A alteração corresponde a
+
+\[
+x_{ij}=1,\quad x_{kj}=0
+\]
+
+passando para
+
+\[
+x_{ij}=0,\quad x_{kj}=1.
+\]
+
+Somente escritórios $j\neq q$ terão seu predecessor alterado. Para verificar se $k$ pertence à subárvore de $j$, o algoritmo partirá de $k$ e seguirá os predecessores até chegar a $q$. Se encontrar $j$ nesse caminho, inclusive quando $k=j$, a troca será rejeitada, pois criaria um ciclo. Caso contrário, a troca preserva a arborescência. Esse teste custa $O(n)$ no pior caso e utiliza diretamente o vetor $\mathrm{pred}$. Após uma troca aceita, basta atualizar $\mathrm{pred}[j]$: os testes seguintes já percorrerão a árvore atualizada, sem manter ou recalcular uma estrutura específica de subárvores.
+
+Para cada troca válida, a mochila será resolvida novamente por programação dinâmica exata sobre os arcos da árvore candidata, e seu custo total será calculado. A troca é aceita quando produzir redução no custo; caso contrário, a solução atual é mantida. Se forem avaliadas $M$ trocas válidas, essas resoluções da mochila exigirão tempo $O(MnB)$, além do trabalho de verificar a validade dos movimentos.
+
+\paragraph{Custo e reaproveitamento.}
+Em uma varredura da vizinhança, serão percorridas as listas de arcos de entrada dos escritórios diferentes de $q$, desconsiderando os arcos já selecionados. Assim, existem no máximo $m-(n-1)$ candidatos a troca, antes dos testes de ciclo. Nas instâncias com $n=100$, são no máximo 495 candidatos; nas de $n=500$, no máximo 5489. Cada candidato exige um teste de validade de até $O(n)$ e, se válido, uma mochila de $O(nB)$. Uma varredura completa custa, portanto, no máximo $O(mnB)$. Se houver $R$ varreduras, o número de mochilas será limitado por $R[m-(n-1)]$, podendo ser menor devido aos ciclos, à primeira melhoria ou ao limite de tempo.
+
+Na instância \texttt{ioad04}, uma varredura que exigisse uma mochila para cada um dos 5489 candidatos envolveria aproximadamente 222 bilhões de estados da programação dinâmica. Trata-se de uma estimativa superior de trabalho, e não de uma medição de tempo; ela reforça a necessidade dos testes previstos.
+
+Será reaproveitada a soma dos custos normais da árvore: ao substituir $(i,j)$ por $(k,j)$, a nova soma será obtida subtraindo $c_{ij}$ e somando $c_{kj}$, em tempo $O(1)$. Os dados dos arcos e o espaço de memória da tabela também poderão ser reutilizados. Por simplicidade, os valores da programação dinâmica serão recalculados a cada troca válida, pois retirar um item pode invalidar combinações da tabela anterior. Uma candidata será avaliada separadamente, preservando os predecessores e as prensas da solução atual quando a troca for rejeitada.
+
+Será utilizada inicialmente a estratégia \textit{first improvement}: a primeira troca que melhorar a solução é aceita, e a busca recomeça a partir da nova árvore.
+
+A busca local termina quando nenhuma troca de predecessor produz melhoria ou quando o limite global de tempo é atingido. O tempo será verificado antes de cada avaliação; uma avaliação já iniciada será concluída, podendo causar um excedente correspondente ao tempo restante de uma resolução da mochila.
+
+\subsection{Parâmetros e testes iniciais}
+
+Serão comparados os valores $\alpha\in\{0;\ 0{,}25;\ 0{,}5;\ 0{,}75;\ 1\}$, cobrindo desde a escolha dos arcos de menor custo ($\alpha=0$, com sorteio em caso de empate) até o sorteio entre todos os candidatos ($\alpha=1$), com três níveis intermediários de randomização.
+
+Para $T_{\max}$, serão testados inicialmente 30, 60 e 120 segundos por execução. Essa faixa é um ponto de partida experimental, permitindo observar o efeito de dobrar o tempo disponível, e não uma afirmação de que o cálculo já é viável. Serão registrados o tempo por mochila, a quantidade de trocas avaliadas, as iterações concluídas e a evolução do melhor custo. Se a faixa não permitir explorar movimentos e completar iterações suficientes nas instâncias maiores, sua adequação será revista antes de fixar o limiar final.
+
+Para $I_{\text{sem melhora}}$, serão comparados 10, 20 e 30 reinícios completos consecutivos sem melhoria da melhor solução global. Essa faixa permite avaliar diferentes tolerâncias à estagnação sem encerrar a execução após poucas construções. O contador será zerado quando houver melhoria global. Esses valores são iniciais e sua escolha final será justificada pelos resultados. As comparações serão repetidas com diferentes sementes aleatórias, usando as mesmas sementes entre configurações.
+
+\subsection{Critério de parada}
+
+Cada iteração do GRASP produz uma nova árvore por meio da construção gulosa randomizada e aplica a busca local até atingir um ótimo local ou o limite global de tempo. A melhor solução encontrada é mantida durante toda a execução.
+
+O algoritmo será encerrado quando atingir o tempo máximo de execução $T_{\max}$ ou quando completar $I_{\text{sem melhora}}$ iterações consecutivas sem melhoria da melhor solução. O Melhor Valor Conhecido (BKV) será utilizado apenas como referência para avaliar os resultados, e não como critério de parada, pois uma solução ainda melhor poderá ser encontrada. Quando o BKV for positivo, será reportado o desvio percentual $100(f-BKV)/BKV$, sendo $f$ o custo obtido; um desvio negativo indicará uma solução melhor que a referência.
+
+Ao final, é retornada a solução de menor custo encontrada durante toda a execução.
+
+\end{document}
