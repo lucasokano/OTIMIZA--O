@@ -17,42 +17,31 @@ def main():
     print("Etapa 1: leitura da instância e representação do grafo")
     grafo = ler_grafo(caminho)
 
-    print(f"Escritórios: {grafo['n']}")
-    print(f"Arcos: {grafo['m']}")
-    print(f"Raiz: {grafo['raiz']}")
-    print(f"Orçamento: {grafo['orcamento']}")
-
-    print("\nLista de arcos (identificador: dados):")
-    for identificador, arco in enumerate(grafo["arcos"]):
-        print(f"{identificador}: {arco}")
-
-    print("\nArcos de entrada por escritório:")
-    for escritorio in range(1, grafo["n"] + 1):
-        print(f"{escritorio}: {grafo['entrada'][escritorio]}")
-
-    print("\nArcos de saída por escritório:")
-    for escritorio in range(1, grafo["n"] + 1):
-        print(f"{escritorio}: {grafo['saida'][escritorio]}")
-
     print("\nEtapa 2: construção gulosa randomizada da arborescência")
     arborescencia_inicial = construir_arborescencia(grafo, alpha)
 
+    pred = arborescencia_inicial["pred"]
+    arcos_selecionados = [
+        identificador for identificador in pred
+        if identificador is not None
+    ]
+    custo_normal_total = sum(
+        grafo["arcos"][i]["custo_normal"]
+        for i in arcos_selecionados
+    )
+
+    print("\nResultado da construção:")
     print(f"Alpha: {alpha}")
-    print(f"Predecessores (identificadores dos arcos): {arborescencia_inicial['pred']}")
-    print(f"Prensas: {arborescencia_inicial['prensa']}")
-    print("\nArcos da arborescência:")
-    custo_normal_total = 0
-    for escritorio in range(1, grafo["n"] + 1):
-        if escritorio == grafo["raiz"]:
-            continue
-        identificador = arborescencia_inicial["pred"][escritorio]
-        arco = grafo["arcos"][identificador]
-        custo_normal_total += arco["custo_normal"]
-        print(
-            f"Arco {identificador}: {arco['origem']} -> {arco['destino']} "
-            f"| custo normal: {arco['custo_normal']}"
-        )
+    print(f"Escritórios: {grafo['n']}")
+    print(f"Arcos disponíveis: {grafo['m']}")
+    print(f"Arcos selecionados: {len(arcos_selecionados)}")
+    print(f"Arcos esperados: {grafo['n'] - 1}")
     print(f"Custo normal total: {custo_normal_total}")
+
+    print("\nVerificações:")
+    print(f"Quantidade correta de arcos: {len(arcos_selecionados) == grafo['n'] - 1}")
+    print(f"Raiz sem predecessor: {pred[grafo['raiz']] is None}")
+    print(f"Prensas instaladas: {sum(arborescencia_inicial['prensa'])}")
 
 
 if __name__ == "__main__":
