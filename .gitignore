@@ -1,0 +1,41 @@
+# Ambientes virtuais Python
+.venv/
+venv/
+env/
+
+# Bytecode e caches Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Cobertura e arquivos de empacotamento
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+
+# Arquivos temporários de editores e do sistema
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Arquivos auxiliares da compilação LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
