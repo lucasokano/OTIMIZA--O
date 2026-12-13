@@ -1,0 +1,17 @@
+{
+  "python": "3.12.0",
+  "numpy": "2.5.5",
+  "numba": "0.68.1",
+  "llvmlite": "0.50.0",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "processador": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "aquecimento_numba_incluindo_compilacao_segundos": 0.8910465000008116,
+  "arvores": 72,
+  "lotes_por_medicao": 5,
+  "duracao_alvo_lote_segundos": 0.03,
+  "calibracao": "Uma chamada piloto não contabilizada; repetições=ceil(0.03/tempo_piloto), entre 1 e 10000",
+  "tempo_reportado": "Média dos cinco tempos por chamada; função completa, sem construção/leitura/comparação",
+  "execucao": "Sequencial, um processo; ordem alternada; sem paralelismo",
+  "razoes_indefinidas": "Campo vazio quando o denominador é zero",
+  "desempate_gulosa": "Menor escritório; razões exatas com fractions.Fraction"
+}
