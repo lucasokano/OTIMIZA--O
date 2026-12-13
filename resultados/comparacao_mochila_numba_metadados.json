@@ -1,0 +1,28 @@
+{
+  "id_experimento": "8269f53f27fc443eac3a611746b67a15",
+  "python": "3.12.0",
+  "numpy": "2.5.5",
+  "numba": "0.68.1",
+  "llvmlite": "0.50.0",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "processador": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "tempo_compilacao_inicial_segundos": 0.9448766999994405,
+  "tempo_aquecimento_segundos": 0.011029100001906045,
+  "metodo_compilacao": "CPUDispatcher.compile com assinatura explícita, sem executar a DP; sem cache em disco",
+  "escopo_tempo": "Função completa: validação, conversão, alocação, DP e recuperação; sem leitura, construção ou comparação",
+  "importacoes_fora_do_cronometro": true,
+  "processos": 1,
+  "paralelismo_numba": false,
+  "arborescencias": 24,
+  "chamadas_por_implementacao_por_arvore": 1,
+  "ordem_alternada": true,
+  "resultados_iguais": true,
+  "assinaturas_nopython": [
+    "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), int64) -> Tuple(int64, array(uint8, 1d, C))"
+  ],
+  "fontes_preservadas_sha256": {
+    "mochila.py": "a5325f7873f1d4996e1e884468efbdbce61c85072cc0c6d2658b247488ae13f5",
+    "main.py": "e9f3e7859037f097ab33f400c03e05aa47bfd86ba0834d86e0feaa7022dc9a55",
+    "busca_local.py": "b6f683d7e470a4b6b0254fd13a11e8d12509dcb89426e652b0891f99755e56d3"
+  }
+}
