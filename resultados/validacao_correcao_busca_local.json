@@ -1,0 +1,17 @@
+{
+  "lote": "20261213T115148538630Z_597d4ac5",
+  "execucoes": 72,
+  "configuracoes_consolidadas": 24,
+  "eventos": 379,
+  "ids_unicos": true,
+  "csvs_conferem_com_checkpoints": true,
+  "estatisticas_recalculadas_e_conferidas": true,
+  "retomada_sem_pendencias_e_sem_alterar_conteudo": true,
+  "hashes_csv_sha256": {
+    "busca_local_individuais.csv": "71a81012139dc2886eaac0abe6c0bf3e7686f0b73d9291281e51f1dfb03fd342",
+    "busca_local_consolidados.csv": "5501674f798ff85f37860cd23730a26e6891da635993fd18d828d4d33f00ffe9",
+    "busca_local_evolucao.csv": "c9fddef771c4a6e34dca2635ec4d1abd73dff6fcc4b942ac1a4b88c5ea6ccf52"
+  },
+  "testes_executados": 63,
+  "todos_os_testes_passaram": true
+}

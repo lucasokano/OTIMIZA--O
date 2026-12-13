@@ -39,3 +39,14 @@ desktop.ini
 *.out
 *.synctex.gz
 *.toc
+
+# Bloqueio local e escritas incompletas do experimento
+resultados/.busca_local.lock
+resultados/**/*.tmp
+
+# Checkpoints e arquivos operacionais dos experimentos
+resultados/execucoes_busca_local/
+resultados/arquivo_busca_local/
+resultados/diagnostico_duplicacao_busca_local/
+resultados/busca_local_lote_atual.json
+resultados/LEIA-ME_BUSCA_LOCAL.txt
