@@ -52,3 +52,8 @@ resultados/busca_local_lote_atual.json
 resultados/LEIA-ME_BUSCA_LOCAL.txt
 LEIA-ME_NUMBA.txt
 LEIA-ME_MOCHILA_GULOSA.txt
+
+# Checkpoints das variantes de busca local
+resultados/execucoes_variantes_busca_local/
+resultados/variantes_busca_local_lote.json
+LEIA-ME_VARIANTES_BUSCA_LOCAL.txt

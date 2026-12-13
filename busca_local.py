@@ -6,12 +6,13 @@ from mochila import instalar_prensas
 from vizinhanca import gerar_vizinhanca
 
 
-def avaliar_troca(grafo, solucao_atual, troca, soma_custos_normais=None, estatisticas=None):
+def avaliar_troca(grafo, solucao_atual, troca, soma_custos_normais=None, estatisticas=None, instalador=None):
     """Avalia (escritório, novo arco), conforme gerar_vizinhanca.
 
     A troca deve ser válida para a árvore atual. Se a soma normal já tiver sido
     calculada, o chamador pode fornecê-la; caso contrário, ela é calculada em O(n).
     A atualização dessa soma após a troca custa O(1), em ambos os casos.
+    instalador opcional escolhe a mochila; o padrão continua sendo Python.
     """
     escritorio, novo_identificador = troca
     identificador_removido = solucao_atual["pred"][escritorio]
@@ -33,7 +34,8 @@ def avaliar_troca(grafo, solucao_atual, troca, soma_custos_normais=None, estatis
     }
     candidata["pred"][escritorio] = novo_identificador
     inicio_mochila = perf_counter()
-    candidata, economia = instalar_prensas(grafo, candidata, retornar_economia=True)
+    funcao_instalacao = instalar_prensas if instalador is None else instalador
+    candidata, economia = funcao_instalacao(grafo, candidata, retornar_economia=True)
     if estatisticas is not None:
         estatisticas["tempo_mochila_segundos"] = estatisticas.get("tempo_mochila_segundos", 0.0) + perf_counter() - inicio_mochila
         estatisticas["chamadas_mochila"] = estatisticas.get("chamadas_mochila", 0) + 1
@@ -48,12 +50,13 @@ def calcular_custo(grafo, solucao):
     )
 
 
-def fazer_busca_local(grafo, arborescencia, prazo_limite, estatisticas=None):
+def fazer_busca_local(grafo, arborescencia, prazo_limite, estatisticas=None, instalador=None):
     """Retorna a melhor árvore; prazo_limite é um instante de perf_counter.
 
     O argumento opcional estatisticas recebe contadores e melhorias. Cada instante
     do histórico também usa perf_counter. Uma varredura completa é aquela não
     interrompida por aceitação de uma melhoria nem pelo prazo.
+    instalador opcional permite reutilizar a mesma busca com outra mochila.
     """
     inicio = perf_counter()
     atual = {"pred": arborescencia["pred"].copy(), "prensa": arborescencia["prensa"].copy()}
@@ -84,7 +87,12 @@ def fazer_busca_local(grafo, arborescencia, prazo_limite, estatisticas=None):
                 break
             escritorio, novo_identificador = troca
             identificador_removido = atual["pred"][escritorio]
-            candidata, custo_candidata = avaliar_troca(grafo, atual, troca, soma_normal, estatisticas)
+            if instalador is None:
+                candidata, custo_candidata = avaliar_troca(grafo, atual, troca, soma_normal, estatisticas)
+            else:
+                candidata, custo_candidata = avaliar_troca(
+                    grafo, atual, troca, soma_normal, estatisticas, instalador=instalador
+                )
             estatisticas["trocas_validas_avaliadas"] += 1
             if custo_candidata < custo_atual:
                 soma_normal += (
