@@ -1,7 +1,8 @@
 """Escolha exata das prensas por programação dinâmica da mochila 0-1."""
 
 
-def instalar_prensas(grafo, arborescencia):
+def instalar_prensas(grafo, arborescencia, retornar_economia=False):
+    """Retorna uma nova solução; opcionalmente retorna também a economia ótima."""
     orcamento = grafo["orcamento"]
     pred = arborescencia["pred"]
     if len(pred) != grafo["n"] + 1:
@@ -47,4 +48,7 @@ def instalar_prensas(grafo, arborescencia):
             capacidade -= arcos_selecionados[indice]["custo_instalacao"]
 
     # Os dois vetores são novos: a arborescência recebida permanece intacta.
-    return {"pred": pred.copy(), "prensa": prensa}
+    nova_arborescencia = {"pred": pred.copy(), "prensa": prensa}
+    if retornar_economia:
+        return nova_arborescencia, economias[orcamento]
+    return nova_arborescencia
